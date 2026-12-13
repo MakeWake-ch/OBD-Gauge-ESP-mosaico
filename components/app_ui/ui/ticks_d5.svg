@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="-150 -150 300 300">
+<line x1="-103.24" y1="103.24" x2="-93.34" y2="93.34" stroke="#8A8A8A" stroke-width="3"/>
+<line x1="-124.49" y1="76.28" x2="-118.52" y2="72.63" stroke="#444444" stroke-width="1.5"/>
+<line x1="-138.85" y1="45.12" x2="-132.20" y2="42.95" stroke="#444444" stroke-width="1.5"/>
+<line x1="-145.55" y1="11.46" x2="-138.57" y2="10.91" stroke="#444444" stroke-width="1.5"/>
+<line x1="-144.20" y1="-22.84" x2="-130.37" y2="-20.65" stroke="#8A8A8A" stroke-width="3"/>
+<line x1="-134.89" y1="-55.87" x2="-128.42" y2="-53.19" stroke="#444444" stroke-width="1.5"/>
+<line x1="-118.12" y1="-85.82" x2="-112.45" y2="-81.70" stroke="#444444" stroke-width="1.5"/>
+<line x1="-94.82" y1="-111.02" x2="-90.27" y2="-105.70" stroke="#444444" stroke-width="1.5"/>
+<line x1="-66.28" y1="-130.09" x2="-59.93" y2="-117.61" stroke="#8A8A8A" stroke-width="3"/>
+<line x1="-34.08" y1="-141.97" x2="-32.45" y2="-135.16" stroke="#444444" stroke-width="1.5"/>
+<line x1="-0.00" y1="-146.00" x2="-0.00" y2="-139.00" stroke="#444444" stroke-width="1.5"/>
+<line x1="34.08" y1="-141.97" x2="32.45" y2="-135.16" stroke="#444444" stroke-width="1.5"/>
+<line x1="66.28" y1="-130.09" x2="59.93" y2="-117.61" stroke="#8A8A8A" stroke-width="3"/>
+<line x1="94.82" y1="-111.02" x2="90.27" y2="-105.70" stroke="#444444" stroke-width="1.5"/>
+<line x1="118.12" y1="-85.82" x2="112.45" y2="-81.70" stroke="#444444" stroke-width="1.5"/>
+<line x1="134.89" y1="-55.87" x2="128.42" y2="-53.19" stroke="#444444" stroke-width="1.5"/>
+<line x1="144.20" y1="-22.84" x2="130.37" y2="-20.65" stroke="#8A8A8A" stroke-width="3"/>
+<line x1="145.55" y1="11.46" x2="138.57" y2="10.91" stroke="#444444" stroke-width="1.5"/>
+<line x1="138.85" y1="45.12" x2="132.20" y2="42.95" stroke="#444444" stroke-width="1.5"/>
+<line x1="124.49" y1="76.28" x2="118.52" y2="72.63" stroke="#444444" stroke-width="1.5"/>
+<line x1="103.24" y1="103.24" x2="93.34" y2="93.34" stroke="#8A8A8A" stroke-width="3"/>
+</svg>

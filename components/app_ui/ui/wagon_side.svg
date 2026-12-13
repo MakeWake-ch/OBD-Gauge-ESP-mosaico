@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-80 -80 160 160">
+<path fill="#FFFFFF" fill-rule="evenodd" d="M-66 2 L-66 -14 L-64 -30 Q-63 -34 -57 -34 L16 -34
+ Q23 -34 27 -29 L40 -15 L59 -12 Q66 -10 66 -2 L66 2 Z
+ M-59 -30 L-33 -30 L-33 -17 L-60 -17 Z M-29 -30 L-4 -30 L-4 -17 L-29 -17 Z
+ M0 -30 L15 -30 Q19 -30 22 -27 L32 -17 L0 -17 Z"/>
+<rect x="-54" y="-38" width="62" height="3" rx="1" fill="#FFFFFF"/>
+<circle cx="-42" cy="9" r="10" fill="#FFFFFF"/>
+<circle cx="42" cy="9" r="10" fill="#FFFFFF"/>
+</svg>

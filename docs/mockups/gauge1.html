@@ -1,0 +1,297 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes phase 3 — Jauge à 1 valeur et pages multiples (480×480)</title>
+<style>
+  body { background:#222; color:#ccc; font-family:Segoe UI, sans-serif; padding:30px; }
+  .row { display:flex; gap:40px; flex-wrap:wrap; margin-bottom:50px; }
+  .cell { width:480px; }
+  .frame { width:480px; height:480px; border-radius:60px; overflow:hidden; background:#000; position:relative; box-shadow:0 0 0 3px #444; }
+  svg text { font-family:"DejaVu Sans", Segoe UI, sans-serif; }
+  h2 { color:#fff; margin:0 0 16px; }
+  h3 { margin:14px 0 6px; color:#fff; font-size:16px; }
+  .caption { font-size:14px; line-height:1.5; }
+  .caption ul { margin:4px 0; padding-left:18px; }
+  .strip { display:flex; gap:14px; align-items:center; margin:10px 0 8px; }
+  .mini { width:150px; height:150px; border-radius:20px; overflow:hidden; background:#000; box-shadow:0 0 0 2px #444; flex:none; }
+  .mini.cur { box-shadow:0 0 0 3px #4BA82E; }
+  .arrow { color:#666; font-size:22px; }
+  .lbl { text-align:center; font-size:12px; color:#999; margin-top:6px; }
+</style>
+</head>
+<body>
+
+<h2>Jauge à 1 valeur</h2>
+<div class="row">
+  <div class="cell"><div class="frame" id="g1"></div>
+    <div class="caption"><h3>A. Régime (normal)</h3>
+    <ul>
+      <li>Arc de 270° qui se remplit en <b>blanc</b>. Les graduations en milliers sont gravées autour.</li>
+      <li><b>Zone rouge</b> (ici à partir de 6 500 tr/min, réglable) marquée en rouge sur la graduation.</li>
+      <li>En haut : nom de la valeur à la place du titre, points de pages, batterie du Mosaico.</li>
+      <li>En bas : <b>min et max du trajet</b> (max en vert, comme les pics de la page Force G). Bouton AI : remise à zéro.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="g2"></div>
+    <div class="caption"><h3>B. Régime dans la zone rouge</h3>
+    <ul>
+      <li>L'arc et le chiffre passent en <span style="color:#E53935">rouge</span> au-delà du seuil.</li>
+      <li>Simple changement de couleur, pas de clignotement (pas de distraction au volant).</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="g3"></div>
+    <div class="caption"><h3>C. Température d'eau</h3>
+    <ul>
+      <li>Même jauge, échelle adaptée (40 à 130 °C), avec deux seuils : <span style="color:#F2DC8A">jaune</span> dès 105 °C, <span style="color:#E53935">rouge</span> dès 115 °C.</li>
+      <li>Moteur froid (moins de 70 °C) : petite mention « moteur froid » en gris, pour ne pas monter dans les tours.</li>
+      <li>Ici 108 °C : alerte jaune.</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="cell"><div class="frame" id="g4"></div>
+    <div class="caption"><h3>D. Vitesse</h3>
+    <ul>
+      <li>Échelle 0 à 240 km/h, pas de seuil d'alerte.</li>
+      <li>La vitesse OBD est celle que voit le calculateur. Elle peut différer de quelques km/h du compteur de la voiture, qui est volontairement optimiste.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="g5"></div>
+    <div class="caption"><h3>E. Pas de données</h3>
+    <ul>
+      <li>Liaison en cours ou coupée : arc vide, « -- » en gris, et l'état de la liaison en petit (ici « Connexion au calculateur… »).</li>
+      <li>Jamais de valeur figée affichée comme si elle était à jour.</li>
+      <li>Si la voiture ne fournit pas cette valeur : « non disponible sur ce véhicule ».</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="g6"></div>
+    <div class="caption"><h3>F. Réglages de la page (appui long sur la jauge)</h3>
+    <ul>
+      <li>En haut : <b>Affichage « Chiffre » ou « Aiguille »</b>, choisi page par page (par exemple le régime en aiguille et l'eau en chiffre).</li>
+      <li>Liste qui défile au doigt. Seules les valeurs <b>que la voiture fournit</b> sont proposées. Les autres sont masquées.</li>
+      <li>La valeur actuelle est cochée en vert. Toucher une ligne : la jauge change et le choix est mémorisé.</li>
+      <li>En bas de la liste : <b>« Supprimer cette page »</b> (demande une confirmation).</li>
+      <li>Bouton AI : fermer sans rien changer.</li>
+    </ul></div>
+  </div>
+</div>
+
+<h2>Style « aiguille » (au choix, page par page)</h2>
+<div class="row">
+  <div class="cell"><div class="frame" id="n1"></div>
+    <div class="caption"><h3>H. Régime, aiguille</h3>
+    <ul>
+      <li>Cadran classique façon compte-tours d'ancienne voiture : graduations et chiffres <b>à l'intérieur</b>, « ×1000 tr/min » sous le moyeu.</li>
+      <li><b>Aiguille blanche</b> fine avec contrepoids, moyeu noir cerclé de gris.</li>
+      <li>L'aiguille se déplace <b>en douceur</b> d'une mesure à l'autre (pas de saut), comme une vraie aiguille.</li>
+      <li>Petite valeur exacte en bas (désactivable), min/max du trajet comme en mode chiffre.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="n2"></div>
+    <div class="caption"><h3>I. Régime dans la zone rouge</h3>
+    <ul>
+      <li>La zone rouge est peinte sur le cadran. Quand l'aiguille y entre, elle passe <span style="color:#E53935">au rouge</span>, ainsi que la petite valeur.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="n3"></div>
+    <div class="caption"><h3>J. Température d'eau, aiguille</h3>
+    <ul>
+      <li>Cadran plus court (environ 100°), comme les indicateurs de température d'origine, avec les zones jaune et rouge.</li>
+      <li>Aiguille jaune pâle ici (108 °C, alerte).</li>
+    </ul></div>
+  </div>
+</div>
+
+<h2>Plusieurs pages de jauges, glissement sur le côté</h2>
+<div class="strip" id="strip"></div>
+<div class="caption" style="max-width:1100px">
+  <ul>
+    <li>Les jauges sont des <b>pages comme les autres</b> dans le défilement horizontal existant : on glisse à gauche ou à droite pour passer de l'une à l'autre.</li>
+    <li>On peut avoir <b>jusqu'à 8 pages de jauges</b>, chacune avec sa propre valeur (et plus tard sa propre mise en page : 1, 2 ou 4 valeurs).</li>
+    <li>La <b>dernière page « + »</b> sert à en ajouter une : on la touche, on choisit la valeur, et la nouvelle page s'insère juste avant le « + ». Elle disparaît quand il y a déjà 8 jauges.</li>
+    <li>Les pages et leurs valeurs sont <b>mémorisées</b> : on les retrouve au prochain démarrage (enregistré seulement au moment du changement, jamais à la coupure du contact).</li>
+    <li>Premier démarrage : deux pages de jauges par défaut, <b>Régime</b> et <b>Eau</b>.</li>
+    <li>L'écran de diagnostic OBD actuel (adaptateur, protocole, requêtes/s) reste disponible comme page « État OBD », placée juste avant le « + ».</li>
+  </ul>
+</div>
+<div class="row" style="margin-top:30px">
+  <div class="cell"><div class="frame" id="g7"></div>
+    <div class="caption"><h3>G. Page « + » (ajouter une jauge)</h3>
+    <ul>
+      <li>Toucher le cercle ouvre la même liste que F, puis crée la page.</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+const GREEN = "#4BA82E", GREY = "#8A8A8A", RED = "#E53935", YELLOW = "#F2DC8A";
+const NPAGES = 8;
+function svg(id, body, size = 480) {
+  document.getElementById(id).innerHTML =
+    `<svg width="${size}" height="${size}" viewBox="0 0 480 480">${body}</svg>`;
+}
+function header(title, page) {
+  let s = `<text x="240" y="44" fill="${GREY}" font-size="18" text-anchor="middle" letter-spacing="3">${title}</text>
+  <rect x="380" y="28" width="34" height="18" rx="3" fill="none" stroke="${GREY}" stroke-width="2"/>
+  <rect x="414" y="33" width="3" height="8" fill="${GREY}"/>
+  <rect x="383" y="31" width="22" height="12" rx="1" fill="${GREEN}"/>
+  <text x="372" y="43" fill="${GREY}" font-size="15" text-anchor="end">72%</text>`;
+  const x0 = 240 - (NPAGES - 1) * 6;
+  for (let i = 0; i < NPAGES; i++) {
+    const plus = i === NPAGES - 1;
+    if (plus) s += `<text x="${x0 + 12 * i}" y="69" fill="${i === page ? "#FFF" : "#444"}" font-size="13" text-anchor="middle">+</text>`;
+    else s += `<circle cx="${x0 + 12 * i}" cy="64" r="3.5" fill="${i === page ? "#FFF" : "#444"}"/>`;
+  }
+  return s;
+}
+const CX = 240, CY = 272, R = 158;
+const rad = d => (d - 90) * Math.PI / 180;
+const pt = (r, deg) => [CX + r * Math.cos(rad(deg)), CY + r * Math.sin(rad(deg))];
+function arc(r, a0, a1, color, w) {
+  const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1);
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  return `<path d="M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="butt"/>`;
+}
+const A0 = -135, A1 = 135;
+const ang = (v, min, max) => A0 + (A1 - A0) * Math.max(0, Math.min(1, (v - min) / (max - min)));
+
+/* g: {min,max,major,minor,label(v),zones:[{from,color}],value,color} */
+function gauge(g) {
+  let s = arc(R, A0, A1, "#1E1E1E", 16);
+  if (g.value !== null) s += arc(R, A0, ang(g.value, g.min, g.max), g.color, 16);
+  // zones d'alerte sur la graduation
+  for (const z of g.zones || []) s += arc(R - 8, ang(z.from, g.min, g.max), ang(z.to ?? g.max, g.min, g.max), z.color, 4);
+  for (let v = g.min; v <= g.max + 1e-6; v += g.minor) {
+    const major = Math.abs((v - g.min) / g.major - Math.round((v - g.min) / g.major)) < 1e-6;
+    const a = ang(v, g.min, g.max);
+    const [x0, y0] = pt(R - 12, a), [x1, y1] = pt(R - (major ? 26 : 19), a);
+    let col = major ? "#8A8A8A" : "#444";
+    for (const z of g.zones || []) if (v >= z.from && v <= (z.to ?? g.max)) col = z.color;
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${col}" stroke-width="${major ? 3 : 1.5}"/>`;
+    if (major) {
+      const [tx, ty] = pt(R + 28, a);
+      s += `<text x="${tx}" y="${ty + 6}" fill="${col === "#8A8A8A" ? "#666" : col}" font-size="17" text-anchor="middle">${g.label(v)}</text>`;
+    }
+  }
+  return s;
+}
+function big(text, unit, color) {
+  return `<text x="240" y="298" fill="${color}" font-size="84" font-weight="bold" text-anchor="middle">${text}</text>
+  <text x="240" y="334" fill="${GREY}" font-size="22" text-anchor="middle">${unit}</text>`;
+}
+function minmax(min, max) {
+  return `<text x="150" y="438" fill="#FFF" font-size="22" font-weight="bold" text-anchor="middle">${min}</text>
+  <text x="150" y="458" fill="${GREY}" font-size="13" text-anchor="middle">min trajet</text>
+  <text x="330" y="438" fill="${GREEN}" font-size="22" font-weight="bold" text-anchor="middle">${max}</text>
+  <text x="330" y="458" fill="${GREY}" font-size="13" text-anchor="middle">max trajet</text>`;
+}
+const rpm = (value, color) => ({min: 0, max: 7000, major: 1000, minor: 250, label: v => v / 1000,
+  zones: [{from: 6500, color: RED}], value, color});
+const water = (value, color) => ({min: 40, max: 130, major: 20, minor: 5, label: v => v,
+  zones: [{from: 105, to: 115, color: YELLOW}, {from: 115, color: RED}], value, color});
+const speed = (value, color) => ({min: 0, max: 240, major: 40, minor: 10, label: v => v, zones: [], value, color});
+
+const pages = {
+  g1: header("RÉGIME", 3) + gauge(rpm(3450, "#FFF")) + big("3450", "tr/min", "#FFF") + minmax("780", "6120"),
+  g2: header("RÉGIME", 3) + gauge(rpm(6720, RED)) + big("6720", "tr/min", RED) + minmax("780", "6720"),
+  g3: header("EAU", 4) + gauge(water(108, YELLOW)) + big("108", "°C", YELLOW) + minmax("38", "108"),
+  g4: header("VITESSE", 5) + gauge(speed(87, "#FFF")) + big("87", "km/h", "#FFF") + minmax("0", "132"),
+  g5: header("RÉGIME", 3) + gauge(rpm(null, "#FFF")) + big("--", "tr/min", "#555") +
+      `<text x="240" y="446" fill="${GREY}" font-size="16" text-anchor="middle">Connexion au calculateur…</text>`,
+  g7: header("AJOUTER", 7) + `<circle cx="240" cy="250" r="90" fill="none" stroke="${GREEN}" stroke-width="4" stroke-dasharray="10 8"/>
+      <line x1="240" y1="210" x2="240" y2="290" stroke="${GREEN}" stroke-width="8" stroke-linecap="round"/>
+      <line x1="200" y1="250" x2="280" y2="250" stroke="${GREEN}" stroke-width="8" stroke-linecap="round"/>
+      <text x="240" y="390" fill="#FFF" font-size="24" font-weight="bold" text-anchor="middle">Ajouter une jauge</text>
+      <text x="240" y="420" fill="${GREY}" font-size="15" text-anchor="middle">3 pages de jauges sur 8</text>`,
+};
+for (const [id, body] of Object.entries(pages)) svg(id, body);
+
+/* ---------- Style aiguille ---------- */
+/* d: cadran {cx,cy,r,a0,a1}; g: comme gauge() */
+function needle(g, d, opts = {}) {
+  const P = (r, deg) => [d.cx + r * Math.cos(rad(deg)), d.cy + r * Math.sin(rad(deg))];
+  const A = v => d.a0 + (d.a1 - d.a0) * Math.max(0, Math.min(1, (v - g.min) / (g.max - g.min)));
+  const ARC = (r, a0, a1, color, w) => {
+    const [x0, y0] = P(r, a0), [x1, y1] = P(r, a1);
+    return `<path d="M${x0} ${y0} A${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1} ${y1}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+  };
+  let s = ARC(d.r + 6, d.a0, d.a1, "#333", 2);              // filet extérieur
+  for (const z of g.zones || []) s += ARC(d.r - 9, A(z.from), A(z.to ?? g.max), z.color, 14);  // zones peintes
+  for (let v = g.min; v <= g.max + 1e-6; v += g.minor) {
+    const major = Math.abs((v - g.min) / g.major - Math.round((v - g.min) / g.major)) < 1e-6;
+    const a = A(v);
+    const [x0, y0] = P(d.r, a), [x1, y1] = P(d.r - (major ? 24 : 12), a);
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${major ? "#DDD" : "#777"}" stroke-width="${major ? 4 : 2}"/>`;
+    if (major) {
+      const [tx, ty] = P(d.r - 48, a);
+      s += `<text x="${tx}" y="${ty + 9}" fill="#DDD" font-size="${d.font || 26}" font-weight="bold" text-anchor="middle">${g.label(v)}</text>`;
+    }
+  }
+  if (opts.caption) s += `<text x="${d.cx}" y="${d.cy + (d.capDy || 62)}" fill="${GREY}" font-size="15" text-anchor="middle">${opts.caption}</text>`;
+  if (g.value !== null) {
+    const a = A(g.value), [tx, ty] = P(d.r - 4, a), [bx, by] = P(-26, a);
+    const [lx, ly] = P(9, a + 90), [rx, ry] = P(9, a - 90);
+    s += `<path d="M${bx} ${by} L${lx} ${ly} L${tx} ${ty} L${rx} ${ry} Z" fill="${g.color}"/>`;
+  }
+  s += `<circle cx="${d.cx}" cy="${d.cy}" r="16" fill="#111" stroke="#555" stroke-width="3"/>`;
+  return s;
+}
+const DIAL = {cx: 240, cy: 262, r: 172, a0: -135, a1: 135};
+const DIAL_WATER = {cx: 240, cy: 352, r: 230, a0: -50, a1: 50, font: 22, capDy: -50};
+function small(text, color) {
+  return `<text x="240" y="420" fill="${color}" font-size="30" font-weight="bold" text-anchor="middle">${text}</text>`;
+}
+const rpmN = (v, c) => Object.assign(rpm(v, c), {});
+const waterN = (v, c) => Object.assign(water(v, c), {major: 30, minor: 5});
+svg("n1", header("RÉGIME", 3) + needle(rpmN(3450, "#FFF"), DIAL, {caption: "×1000 tr/min"}) + small("3450", "#FFF") +
+  `<text x="70" y="458" fill="${GREY}" font-size="13">min 780</text><text x="410" y="458" fill="${GREEN}" font-size="13" text-anchor="end">max 6120</text>`);
+svg("n2", header("RÉGIME", 3) + needle(rpmN(6720, RED), DIAL, {caption: "×1000 tr/min"}) + small("6720", RED) +
+  `<text x="70" y="458" fill="${GREY}" font-size="13">min 780</text><text x="410" y="458" fill="${GREEN}" font-size="13" text-anchor="end">max 6720</text>`);
+svg("n3", header("EAU", 4) + needle(waterN(108, YELLOW), DIAL_WATER) +
+  `<text x="240" y="420" fill="${YELLOW}" font-size="30" font-weight="bold" text-anchor="middle">108 °C</text>
+   <text x="70" y="458" fill="${GREY}" font-size="13">min 38</text><text x="410" y="458" fill="${GREEN}" font-size="13" text-anchor="end">max 108</text>`);
+
+// F. réglages de la page : style + liste de choix
+(() => {
+  const items = [["Régime", "tr/min", true], ["Vitesse", "km/h"], ["Eau", "°C"], ["Charge moteur", "%"],
+                 ["Air d'admission", "°C"], ["Débit d'air", "g/s"], ["Papillon", "%"]];
+  let s = `<text x="240" y="44" fill="${GREY}" font-size="18" text-anchor="middle" letter-spacing="3">RÉGLAGES DE LA PAGE</text>
+    <rect x="90" y="62" width="300" height="40" rx="20" fill="none" stroke="#444" stroke-width="2"/>
+    <rect x="240" y="62" width="150" height="40" rx="20" fill="${GREEN}"/>
+    <text x="165" y="89" fill="#FFF" font-size="18" text-anchor="middle">Chiffre</text>
+    <text x="315" y="89" fill="#000" font-size="18" font-weight="bold" text-anchor="middle">Aiguille</text>`;
+  items.forEach(([name, unit, cur], i) => {
+    const y = 146 + i * 38;
+    if (cur) s += `<rect x="40" y="${y - 27}" width="400" height="38" rx="8" fill="#13260D"/>`;
+    s += `<text x="64" y="${y}" fill="${cur ? GREEN : "#FFF"}" font-size="21" ${cur ? 'font-weight="bold"' : ""}>${name}</text>
+          <text x="${cur ? 380 : 416}" y="${y}" fill="${GREY}" font-size="16" text-anchor="end">${unit}</text>`;
+    if (cur) s += `<path d="M395 ${y - 9} l8 8 l14 -16" fill="none" stroke="${GREEN}" stroke-width="3.5"/>`;
+    s += `<line x1="56" y1="${y + 13}" x2="424" y2="${y + 13}" stroke="#222" stroke-width="1"/>`;
+  });
+  s += `<rect x="452" y="120" width="4" height="270" rx="2" fill="#222"/><rect x="452" y="120" width="4" height="170" rx="2" fill="#555"/>
+        <text x="240" y="428" fill="${RED}" font-size="18" text-anchor="middle">Supprimer cette page</text>
+        <text x="240" y="458" fill="#555" font-size="13" text-anchor="middle">AI : fermer</text>`;
+  svg("g6", s);
+})();
+
+// bandeau de pages
+(() => {
+  const strip = [["FORCE G", `<circle cx="240" cy="250" r="150" fill="none" stroke="#333" stroke-width="3"/><circle cx="240" cy="250" r="75" fill="none" stroke="#333" stroke-width="3"/><circle cx="262" cy="215" r="16" fill="#FFF"/>`],
+    ["INCLINOMÈTRE", `<text x="140" y="270" fill="#FFF" font-size="70" font-weight="bold" text-anchor="middle">3°</text><text x="340" y="270" fill="#FFF" font-size="70" font-weight="bold" text-anchor="middle">1°</text>`],
+    ["CHRONO", arc(150, A0, A1, "#2C2C2C", 14) + `<text x="240" y="275" fill="${GREEN}" font-size="64" font-weight="bold" text-anchor="middle">PRÊT</text>`],
+    ["RÉGIME", gauge(rpm(3450, "#FFF")) + big("3450", "tr/min", "#FFF"), true],
+    ["EAU", gauge(water(88, "#FFF")) + big("88", "°C", "#FFF")],
+    ["ÉTAT OBD", `<text x="240" y="230" fill="#FFF" font-size="46" font-weight="bold" text-anchor="middle">Connecté</text><text x="240" y="285" fill="${GREY}" font-size="28" text-anchor="middle">ISO 9141-2</text>`],
+    ["AJOUTER", `<circle cx="240" cy="250" r="90" fill="none" stroke="${GREEN}" stroke-width="6" stroke-dasharray="14 10"/><line x1="240" y1="200" x2="240" y2="300" stroke="${GREEN}" stroke-width="12" stroke-linecap="round"/><line x1="190" y1="250" x2="290" y2="250" stroke="${GREEN}" stroke-width="12" stroke-linecap="round"/>`]];
+  const el = document.getElementById("strip");
+  strip.forEach(([title, body, cur], i) => {
+    if (i) el.insertAdjacentHTML("beforeend", `<span class="arrow">⇆</span>`);
+    el.insertAdjacentHTML("beforeend", `<div><div class="mini${cur ? " cur" : ""}" id="m${i}"></div><div class="lbl">${title}${i >= 3 && i <= 4 ? " (jauge)" : ""}</div></div>`);
+    svg("m" + i, `<text x="240" y="50" fill="${GREY}" font-size="26" text-anchor="middle" letter-spacing="3">${title}</text>` + body, 150);
+  });
+})();
+</script>
+</body>
+</html>

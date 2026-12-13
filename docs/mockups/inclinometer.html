@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette — Inclinomètre (480×480)</title>
+<style>
+  body { background:#222; color:#ccc; font-family:Segoe UI, sans-serif; padding:30px; }
+  .row { display:flex; gap:40px; flex-wrap:wrap; }
+  .cell { width:480px; }
+  .frame { width:480px; height:480px; border-radius:60px; overflow:hidden; background:#000; box-shadow:0 0 0 3px #444; }
+  svg text { font-family:"DejaVu Sans", Segoe UI, sans-serif; }
+  h3 { margin:14px 0 6px; color:#fff; font-size:16px; }
+  .caption { font-size:14px; line-height:1.5; }
+  .caption ul { margin:4px 0; padding-left:18px; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="cell"><div class="frame" id="a"></div>
+    <div class="caption"><h3>A. En montée, léger dévers</h3>
+    <ul>
+      <li><b>Gauche : tangage</b> (vue de côté). L'avant de la voiture est à droite ; elle monte quand le nez se lève.
+        Valeur en degrés et en % (comme les panneaux de pente).</li>
+      <li><b>Droite : dévers / roulis</b> (vue de l'arrière). Valeur en degrés, côté qui descend (G / D).</li>
+      <li>Graduations à 10°, 20°, 30°. Silhouettes de break (vue de côté et de l'arrière) qui pivotent.</li>
+      <li>En bas : <b>maximums</b> du trajet dans chaque sens (vert). <b>Bouton AI</b> : remise à zéro des maximums.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="b"></div>
+    <div class="caption"><h3>B. Dévers important</h3>
+    <ul>
+      <li>Au-delà d'un seuil, la valeur et la silhouette passent en <span style="color:#F2DC8A">jaune pastel</span>
+        (dévers ≥ 15°, pente ≥ 25 %) puis en <span style="color:#E53935">rouge</span>
+        (dévers ≥ 25°, pente ≥ 40 %). Seuils ajustables plus tard.</li>
+      <li><b>Appui long</b> : « zéro » — à faire une fois, voiture sur un sol plat, pour compenser
+        le support qui n'est jamais parfaitement droit.</li>
+      <li>Calcul gyroscope + accéléromètre : stable en roulant ; une accélération ou un virage
+        longs et forts peuvent fausser de quelques degrés (indiqué « ≈ » dans l'aide, pas à l'écran).</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+const GREEN = "#4BA82E", GREY = "#8A8A8A", YELLOW = "#F2DC8A", RED = "#E53935";
+
+function header(page) {
+  let s = `<text x="240" y="44" fill="${GREY}" font-size="18" text-anchor="middle" letter-spacing="3">INCLINOMÈTRE</text>
+  <rect x="380" y="28" width="34" height="18" rx="3" fill="none" stroke="${GREY}" stroke-width="2"/>
+  <rect x="414" y="33" width="3" height="8" fill="${GREY}"/>
+  <rect x="383" y="31" width="22" height="12" rx="1" fill="${GREEN}"/>
+  <text x="372" y="43" fill="${GREY}" font-size="15" text-anchor="end">72%</text>`;
+  for (let i = 0; i < 4; i++)
+    s += `<circle cx="${222 + 12 * i}" cy="64" r="3.5" fill="${i === page ? "#FFF" : "#444"}"/>`;
+  return s;
+}
+
+/* Dial: horizon line, ticks at +/-10/20/30 deg on both sides. */
+function dial(cx, cy, r) {
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2C2C2C" stroke-width="2"/>`;
+  for (const side of [-1, 1]) {
+    for (const d of [0, 10, 20, 30, -10, -20, -30]) {
+      const a = (d + (side > 0 ? 90 : 270)) * Math.PI / 180;
+      const major = d === 0;
+      const r1 = r, r2 = r - (major ? 16 : 9);
+      s += `<line x1="${cx + r1 * Math.sin(a)}" y1="${cy - r1 * Math.cos(a)}" x2="${cx + r2 * Math.sin(a)}" y2="${cy - r2 * Math.cos(a)}"
+        stroke="${major ? GREY : "#555"}" stroke-width="${major ? 3 : 2}"/>`;
+    }
+  }
+  return s;
+}
+
+/* Station wagon (break), side view, front to the right, centred on (0,0):
+ * long flat roof with rails, near-vertical tailgate, three side windows. */
+const SIDE = `<path d="M-66 8 L-66 -14 L-64 -30 Q-63 -34 -57 -34 L16 -34 Q23 -34 27 -29 L40 -15
+  L59 -12 Q66 -10 66 -2 L66 8 Z" fill="#FFF"/>
+  <rect x="-54" y="-38" width="62" height="3" rx="1" fill="#FFF"/>
+  <path d="M-59 -30 L-33 -30 L-33 -17 L-60 -17 Z" fill="#000"/>
+  <path d="M-29 -30 L-4 -30 L-4 -17 L-29 -17 Z" fill="#000"/>
+  <path d="M0 -30 L15 -30 Q19 -30 22 -27 L32 -17 L0 -17 Z" fill="#000"/>
+  <circle cx="-42" cy="9" r="10" fill="#000" stroke="#FFF" stroke-width="3"/>
+  <circle cx="42" cy="9" r="10" fill="#000" stroke="#FFF" stroke-width="3"/>`;
+/* Station wagon, rear view: tall boxy tailgate, big rear window, roof rails,
+ * vertical tail lights. */
+const REAR = `<path d="M-44 10 L-44 -8 Q-44 -14 -38 -15 L-32 -16 L-29 -37 Q-28 -41 -22 -41 L22 -41
+  Q28 -41 29 -37 L32 -16 L38 -15 Q44 -14 44 -8 L44 10 Z" fill="#FFF"/>
+  <rect x="-23" y="-46" width="4" height="5" fill="#FFF"/>
+  <rect x="19" y="-46" width="4" height="5" fill="#FFF"/>
+  <rect x="-40" y="10" width="14" height="10" rx="2" fill="#FFF"/>
+  <rect x="26" y="10" width="14" height="10" rx="2" fill="#FFF"/>
+  <path d="M-24 -37 L24 -37 L27 -20 L-27 -20 Z" fill="#000"/>
+  <rect x="-40" y="-13" width="8" height="13" rx="1" fill="#000"/>
+  <rect x="32" y="-13" width="8" height="13" rx="1" fill="#000"/>
+  <rect x="-12" y="-4" width="24" height="6" rx="1" fill="#000"/>`;
+
+function car(shape, cx, cy, angle, color) {
+  const body = color === "#FFF" ? shape : shape.replaceAll('fill="#FFF"', `fill="${color}"`).replaceAll('stroke="#FFF"', `stroke="${color}"`);
+  return `<g transform="translate(${cx} ${cy}) rotate(${-angle})">${body}</g>`;
+}
+
+function screen(id, pitch, roll, pitchPct, rollSide, rollColor, maxes) {
+  const L = {x: 128, y: 214}, R = {x: 352, y: 214}, r = 92;
+  const s = header(1) + dial(L.x, L.y, r) + dial(R.x, R.y, r)
+    + car(SIDE, L.x, L.y, pitch, "#FFF")
+    + car(REAR, R.x, R.y, roll, rollColor)
+    + `<text x="${L.x}" y="${L.y + 140}" fill="#FFF" font-size="40" font-weight="bold" text-anchor="middle">${pitch > 0 ? "+" : ""}${pitch}°</text>
+       <text x="${L.x}" y="${L.y + 164}" fill="${GREY}" font-size="16" text-anchor="middle">tangage · ${pitchPct} %</text>
+       <text x="${R.x}" y="${R.y + 140}" fill="${rollColor}" font-size="40" font-weight="bold" text-anchor="middle">${Math.abs(roll)}° ${rollSide}</text>
+       <text x="${R.x}" y="${R.y + 164}" fill="${GREY}" font-size="16" text-anchor="middle">dévers</text>
+       <text x="${L.x}" y="438" fill="${GREEN}" font-size="15" text-anchor="middle">max ↑ ${maxes[0]}°  ↓ ${maxes[1]}°</text>
+       <text x="${R.x}" y="438" fill="${GREEN}" font-size="15" text-anchor="middle">max G ${maxes[2]}°  D ${maxes[3]}°</text>`;
+  document.getElementById(id).innerHTML = `<svg width="480" height="480" viewBox="0 0 480 480">${s}</svg>`;
+}
+
+screen("a", 8, 3, 14, "G", "#FFF", [12, 9, 6, 4]);
+screen("b", 2, -18, 3, "D", YELLOW, [12, 9, 6, 18]);
+</script>
+</body>
+</html>

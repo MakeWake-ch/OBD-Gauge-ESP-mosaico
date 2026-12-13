@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes phase 2 — Boussole et Chrono (480×480)</title>
+<style>
+  body { background:#222; color:#ccc; font-family:Segoe UI, sans-serif; padding:30px; }
+  .row { display:flex; gap:40px; flex-wrap:wrap; margin-bottom:50px; }
+  .cell { width:480px; }
+  .frame { width:480px; height:480px; border-radius:60px; overflow:hidden; background:#000; position:relative; box-shadow:0 0 0 3px #444; }
+  svg text { font-family:"DejaVu Sans", Segoe UI, sans-serif; }
+  h2 { color:#fff; margin:0 0 16px; }
+  h3 { margin:14px 0 6px; color:#fff; font-size:16px; }
+  .caption { font-size:14px; line-height:1.5; }
+  .caption ul { margin:4px 0; padding-left:18px; }
+</style>
+</head>
+<body>
+
+<h2>Boussole</h2>
+<div class="row">
+  <div class="cell"><div class="frame" id="c1"></div>
+    <div class="caption"><h3>A. Normal (cap 247°, bonne précision)</h3>
+    <ul>
+      <li><b>Rose tournante, cap en haut</b> comme sur un GPS de voiture : le triangle fixe en haut indique la direction de la voiture.</li>
+      <li>Le N est en <span style="color:#4BA82E">vert</span>. Les lettres restent droites et lisibles.</li>
+      <li>Au centre : cap en degrés et point cardinal français (N, NE, E, SE, S, SO, O, NO).</li>
+      <li>En bas : <b>indicateur de précision</b> (3 barres) et mention « magnétique » (pas de correction de déclinaison, ~3° en Suisse).</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="c2"></div>
+    <div class="caption"><h3>B. Champ perturbé</h3>
+    <ul>
+      <li>Si l'intensité du champ s'écarte trop de la normale (aimant, métal, support), le cap passe en <b>gris</b> et un avertissement s'affiche.</li>
+      <li>Jamais de cap faux affiché comme s'il était fiable.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="c3"></div>
+    <div class="caption"><h3>C. Calibration (appui long ou 1er usage)</h3>
+    <ul>
+      <li>« Faites un tour complet » : un rond-point ou un parking suffit.</li>
+      <li>L'anneau se remplit en vert <b>par secteur couvert</b> : on voit ce qu'il manque.</li>
+      <li>Terminé automatiquement quand les 360° sont couverts, sauvegardé en mémoire (NVS).</li>
+      <li>Bouton AI : annuler.</li>
+    </ul></div>
+  </div>
+</div>
+
+<h2>Chrono 0-100 / 100-0 (estimés)</h2>
+<div class="row">
+  <div class="cell"><div class="frame" id="t1"></div>
+    <div class="caption"><h3>D. Prêt (voiture à l'arrêt)</h3>
+    <ul>
+      <li>S'arme <b>tout seul</b> quand la voiture est immobile. Le chrono démarre dès que l'accélération dépasse ~0,1 g.</li>
+      <li>En bas : meilleurs temps 0-100 et 100-0.</li>
+      <li>Si la voiture roule : « Arrêtez-vous pour armer » en gris.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="t2"></div>
+    <div class="caption"><h3>E. En cours</h3>
+    <ul>
+      <li>Grand temps qui défile ; l'arc se remplit de 0 à 100 km/h (vitesse estimée).</li>
+      <li>Bouton AI : annuler.</li>
+    </ul></div>
+  </div>
+  <div class="cell"><div class="frame" id="t3"></div>
+    <div class="caption"><h3>F. Résultat</h3>
+    <ul>
+      <li>Temps en vert, marqué <b>« estimé »</b> avec la marge d'erreur.</li>
+      <li>« Record ! » si meilleur temps. Les 3 meilleurs sont gardés en mémoire.</li>
+      <li><b>100-0 automatique</b> : à chaque freinage jusqu'à l'arrêt, la vitesse de départ est recalculée à rebours depuis l'arrêt (méthode plus fiable). Si elle dépassait 100 km/h, on affiche temps et distance de 100 à 0.</li>
+      <li>Bouton AI ou attente de 15 s : retour à « Prêt ».</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const GREEN = "#4BA82E", GREY = "#8A8A8A";
+
+function svg(id, body) {
+  document.getElementById(id).innerHTML =
+    `<svg width="480" height="480" viewBox="0 0 480 480">${body}</svg>`;
+}
+function header(title, page) {
+  let s = `<text x="240" y="44" fill="${GREY}" font-size="18" text-anchor="middle" letter-spacing="3">${title}</text>
+  <rect x="380" y="28" width="34" height="18" rx="3" fill="none" stroke="${GREY}" stroke-width="2"/>
+  <rect x="414" y="33" width="3" height="8" fill="${GREY}"/>
+  <rect x="383" y="31" width="22" height="12" rx="1" fill="${GREEN}"/>
+  <text x="372" y="43" fill="${GREY}" font-size="15" text-anchor="end">72%</text>`;
+  for (let i = 0; i < 4; i++)
+    s += `<circle cx="${222 + 12 * i}" cy="64" r="3.5" fill="${i === page ? "#FFF" : "#444"}"/>`;
+  return s;
+}
+const rad = d => (d - 90) * Math.PI / 180;
+const pt = (r, deg) => [240 + r * Math.cos(rad(deg)), 245 + r * Math.sin(rad(deg))];
+function arc(r, a0, a1, color, w, op = 1) {
+  const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1);
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  return `<path d="M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1}" fill="none" stroke="${color}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="butt"/>`;
+}
+
+/* ---------- Boussole ---------- */
+function rose(heading, dim) {
+  let s = `<circle cx="240" cy="245" r="150" fill="none" stroke="#2C2C2C" stroke-width="1.5"/>`;
+  for (let b = 0; b < 360; b += 5) {
+    const a = b - heading;
+    const major = b % 30 === 0, mid = b % 10 === 0;
+    const [x0, y0] = pt(150, a), [x1, y1] = pt(major ? 130 : mid ? 138 : 144, a);
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${major ? "#8A8A8A" : "#444"}" stroke-width="${major ? 3 : 1.5}"/>`;
+  }
+  const labels = { 0: "N", 90: "E", 180: "S", 270: "O", 30: "3", 60: "6", 120: "12", 150: "15", 210: "21", 240: "24", 300: "30", 330: "33" };
+  for (const [b, t] of Object.entries(labels)) {
+    const card = isNaN(+t);
+    const north = t === "N";
+    const [x, y] = pt(north ? 106 : card ? 110 : 112, b - heading);
+    const col = dim ? "#555" : (north ? GREEN : card ? "#FFF" : "#666");
+    const size = north ? 36 : card ? 26 : 14;
+    s += `<text x="${x}" y="${y + (north ? 12 : card ? 9 : 5)}" fill="${col}" font-size="${size}" font-weight="${card ? "bold" : "normal"}" text-anchor="middle">${t}</text>`;
+  }
+  // index fixe (direction de la voiture)
+  s += `<path d="M240 82 L229 66 L251 66 Z" fill="${dim ? "#555" : "#FFF"}" transform="translate(0,14)"/>`;
+  return s;
+}
+function bars(n, col) {
+  let s = "";
+  for (let i = 0; i < 3; i++)
+    s += `<rect x="${196 + i * 9}" y="${436 - (i + 1) * 5}" width="6" height="${(i + 1) * 5}" fill="${i < n ? col : "#333"}"/>`;
+  return s;
+}
+svg("c1", header("BOUSSOLE", 1) + rose(247, false) + `
+  <text x="240" y="262" fill="#FFF" font-size="58" font-weight="bold" text-anchor="middle">247°</text>
+  <text x="240" y="296" fill="${GREY}" font-size="22" text-anchor="middle">OSO</text>
+  ${bars(3, GREEN)}
+  <text x="226" y="436" fill="${GREY}" font-size="14">précision bonne</text>
+  <text x="240" y="458" fill="#555" font-size="13" text-anchor="middle">nord magnétique</text>`);
+
+svg("c2", header("BOUSSOLE", 1) + rose(251, true) + `
+  <text x="240" y="262" fill="#555" font-size="58" font-weight="bold" text-anchor="middle">251°</text>
+  <text x="240" y="296" fill="#555" font-size="22" text-anchor="middle">OSO</text>
+  ${bars(1, "#E8A13A")}
+  <text x="226" y="436" fill="#E8A13A" font-size="14">champ perturbé</text>
+  <text x="240" y="458" fill="#555" font-size="13" text-anchor="middle">éloignez les aimants / le métal</text>`);
+
+(() => {
+  let s = header("CALIBRATION", 1) + `<circle cx="240" cy="245" r="150" fill="none" stroke="#2C2C2C" stroke-width="14"/>`;
+  const covered = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21, 24,25,26];
+  for (const k of covered) s += arc(150, k * 10 + 1, k * 10 + 9, GREEN, 14);
+  s += `<text x="240" y="225" fill="#FFF" font-size="26" font-weight="bold" text-anchor="middle">Faites un tour</text>
+  <text x="240" y="257" fill="#FFF" font-size="26" font-weight="bold" text-anchor="middle">complet</text>
+  <text x="240" y="300" fill="${GREEN}" font-size="40" font-weight="bold" text-anchor="middle">75 %</text>
+  <text x="240" y="440" fill="${GREY}" font-size="14" text-anchor="middle">rond-point ou parking, à vitesse lente</text>
+  <text x="240" y="460" fill="#555" font-size="13" text-anchor="middle">AI : annuler</text>`;
+  svg("c3", s);
+})();
+
+/* ---------- Chrono ---------- */
+// arc de vitesse : 225° (bas gauche) → 495° (bas droite), 270° d'ouverture
+const A0 = -135, A1 = 135;
+function speedArc(kmh, color) {
+  let s = arc(150, A0, A1, "#2C2C2C", 12);
+  if (kmh > 0) s += arc(150, A0, A0 + (A1 - A0) * Math.min(kmh, 100) / 100, color, 12);
+  for (const v of [0, 50, 100]) {
+    const a = A0 + (A1 - A0) * v / 100;
+    const [x, y] = pt(122, a);
+    s += `<text x="${x}" y="${y + 5}" fill="#555" font-size="14" text-anchor="middle">${v}</text>`;
+  }
+  return s;
+}
+function bests() {
+  return `<text x="130" y="425" fill="#FFF" font-size="22" font-weight="bold" text-anchor="middle">8,92 s</text>
+  <text x="130" y="446" fill="${GREY}" font-size="13" text-anchor="middle">record 0-100</text>
+  <text x="350" y="425" fill="#FFF" font-size="22" font-weight="bold" text-anchor="middle">3,14 s</text>
+  <text x="350" y="446" fill="${GREY}" font-size="13" text-anchor="middle">record 100-0 · 41 m</text>`;
+}
+svg("t1", header("CHRONO 0-100", 2) + speedArc(0) + `
+  <circle cx="240" cy="205" r="9" fill="${GREEN}"/>
+  <text x="240" y="268" fill="${GREEN}" font-size="54" font-weight="bold" text-anchor="middle">PRÊT</text>
+  <text x="240" y="300" fill="${GREY}" font-size="17" text-anchor="middle">partez quand vous voulez</text>
+  ${bests()}`);
+
+svg("t2", header("CHRONO 0-100", 2) + speedArc(64, "#FFF") + `
+  <text x="240" y="262" fill="#FFF" font-size="72" font-weight="bold" text-anchor="middle">4,37</text>
+  <text x="240" y="296" fill="${GREY}" font-size="20" text-anchor="middle">64 km/h (est.)</text>
+  ${bests()}`);
+
+svg("t3", header("CHRONO 0-100", 2) + speedArc(100, GREEN) + `
+  <text x="240" y="190" fill="${GREEN}" font-size="20" font-weight="bold" text-anchor="middle">RECORD !</text>
+  <text x="240" y="262" fill="${GREEN}" font-size="72" font-weight="bold" text-anchor="middle">8,71</text>
+  <text x="240" y="296" fill="${GREY}" font-size="18" text-anchor="middle">secondes · estimé ±0,4 s</text>
+  <text x="130" y="425" fill="#FFF" font-size="22" font-weight="bold" text-anchor="middle">8,71 s</text>
+  <text x="130" y="446" fill="${GREY}" font-size="13" text-anchor="middle">record 0-100</text>
+  <text x="350" y="425" fill="#FFF" font-size="22" font-weight="bold" text-anchor="middle">3,14 s</text>
+  <text x="350" y="446" fill="${GREY}" font-size="13" text-anchor="middle">record 100-0 · 41 m</text>`);
+</script>
+</body>
+</html>
